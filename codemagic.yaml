@@ -13,6 +13,21 @@ workflows:
       - name: Prebuild Android
         script: |
           npx expo prebuild --platform android --non-interactive
+          node -e '
+            const fs = require("fs");
+            const p = "modules/timervue-widget/android/build.gradle";
+            if (fs.existsSync(p)) {
+              let s = fs.readFileSync(p, "utf8");
+              if (!/^\s*version\s*=/m.test(s)) {
+                if (/plugins\s*\{[\s\S]*?\n\}/.test(s)) {
+                  s = s.replace(/(plugins\s*\{[\s\S]*?\n\})/, "$1\n\nversion = \"1.0.0\"");
+                } else {
+                  s = "version = \"1.0.0\"\n\n" + s;
+                }
+                fs.writeFileSync(p, s);
+              }
+            }
+          '
       - name: Build APK
         script: |
           cd android && ./gradlew assembleDebug
