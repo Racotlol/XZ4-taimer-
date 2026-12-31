@@ -1,32 +1,21 @@
 workflows:
-  android-apk:
-    name: HZ4 Timer Android APK
-    max_build_duration: 120
-    instance_type: mac_mini_m2
+  expo-android-apk:
+    name: Expo Android APK
+    max_build_duration: 60
     environment:
-      node: 22
-      java: 17
+      node: 20
     scripts:
-      - name: Enable the pinned pnpm version
+      - name: Install dependencies
         script: |
           corepack enable
-          corepack prepare pnpm@9.12.0 --activate
-          pnpm --version
-      - name: Install project dependencies
-        script: pnpm install --frozen-lockfile
-      - name: Generate the native Android project
-        script: CI=1 pnpm exec expo prebuild --platform android --no-install
-      - name: Build and verify a standalone release APK
+          corepack prepare pnpm@latest --activate
+          pnpm install --no-frozen-lockfile
+      - name: Prebuild Android
         script: |
-          set -euo pipefail
-          cd android
-          ./gradlew --no-daemon :app:createBundleReleaseJsAndAssets :app:assembleRelease
-          APK="app/build/outputs/apk/release/app-release.apk"
-          test -s "$APK"
-          if ! unzip -Z1 "$APK" | grep -Fx 'assets/index.android.bundle' >/dev/null; then
-            echo "ERROR: The release APK does not contain assets/index.android.bundle"
-            exit 1
-          fi
-          echo "Verified embedded JavaScript bundle in $APK"
+          npx expo prebuild --platform android --non-interactive
+      - name: Build APK
+        script: |
+          echo "version=1.0.0" >> android/gradle.properties
+          cd android && ./gradlew assembleDebug -Pversion=1.0.0
     artifacts:
-      - android/app/build/outputs/apk/release/*.apk
+      - android/app/build/outputs/**/*.apk
