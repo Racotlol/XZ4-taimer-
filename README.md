@@ -1,9 +1,0 @@
-# Android home-screen timer widget
-
-`modules/timervue-widget` is an Expo SDK 58 local Android module, discovered from the default `modules/` directory. `plugins/withTimerWidget.js` adds the AppWidget provider and per-instance configuration activity to the generated manifest and writes `timer_widget_info.xml`; the module supplies the provider, native sync bridge, configuration UI, and RemoteViews layout.
-
-After the main screen loads `timer.presets.v2` and `timer.active.v2`, it sends both lists to the native module. The Android configuration activity offers the latest synced presets and stores the selected preset ID separately for each widget instance. Open the app once before adding a widget so saved/custom presets have been synchronized. The user then adds each desired instance from the Android launcher's Widgets list.
-
-A widget tap opens the app's root deep link with its preset ID. The home screen handles that link after hydration and calls the same `startTimer(preset)` path used by the in-app button, including its existing start/stop behavior and notification scheduling. The widget is not a headless timer controller: changing timer state still requires the app's JS runtime to handle the deep link.
-
-The widget uses Android's `Chronometer` countdown in `RemoteViews`, so the launcher—not a JavaScript interval in this app—renders the ticking value while the app process is stopped. This implementation has not been compiled or exercised in an Android launcher/device; validate countdown behavior, reboot/time-change behavior, deep-link delivery, and per-instance configuration in the next Android build. Also, when the countdown reaches zero while the app remains stopped, the numeric countdown can reach `00:00` but the status label can remain `ИДЁТ` until the next native state sync. No background receiver/alarm is implemented to update that label independently.
