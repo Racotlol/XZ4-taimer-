@@ -16,6 +16,30 @@ workflows:
       - name: Build APK
         script: |
           echo "version=1.0.0" >> android/gradle.properties
+                - name: Build APK
+        script: |
+          echo "version=1.0.0" >> android/gradle.properties
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const files = ["app.json", "package.json"];
+            function walk(d) {
+              if (!fs.existsSync(d)) return;
+              for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+                const p = path.join(d, e.name);
+                if (e.isDirectory()) walk(p);
+                else if (e.name.endsWith(".json")) files.push(p);
+              }
+            }
+            walk("modules");
+            for (const f of files) {
+              if (!fs.existsSync(f)) continue;
+              try { JSON.parse(fs.readFileSync(f, "utf8")); }
+              catch (err) { console.error("BAD JSON:", f, err.message); }
+            }
+          '
+          cd android && ./gradlew assembleDebug -Pversion=1.0.0
+
           cd android && ./gradlew assembleDebug -Pversion=1.0.0
     artifacts:
       - android/app/build/outputs/**/*.apk
